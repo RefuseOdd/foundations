@@ -7,6 +7,7 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-expeditions` shows the XP bonus in the clear message only to party members who received it.
 - `hmp-expeditions` measures the XP cooldown on the database clock. A difference between the server
   and database time zones could leave a party member unpaid long after the cooldown had ended.
 - `hmp-business` refuses character switches for up to ten seconds while a stock restock or withdrawal is
