@@ -5,8 +5,22 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-27
+
+### Changed
+
+- Set the pack, all thirty resources, all five gamemodes, and internal dependency pins to lockstep version
+  `0.18.0`.
+- `hmp-worldstate` requires a ready session and active character for client breakable reports.
+  Servers without character selection can set `requireCharacter: false` in `breakables`. The optional
+  `maxEntries` cap applies to new objects and logs a warning once when it blocks an addition.
+- `hmp-audio` removes access to `/audio` and `/sounds` for ordinary players. Both commands now
+  require a running `hmp-core` and a verified staff member in a configured `adminGroups` group.
+
 ### Fixed
 
+- `hmp-inventory` restores the latest native inventory when a character rejoins during a save.
+  A quick reconnect could load older rows and save them back over items the player just earned.
 - `hmp-expeditions` shows the XP bonus in the clear message only to party members who received it.
 - `hmp-expeditions` measures the XP cooldown on the database clock. A difference between the server
   and database time zones could leave a party member unpaid long after the cooldown had ended.
@@ -22,15 +36,6 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 - `hmp-characters` waits at most 5 seconds for the `hmp:character:may-switch` listeners. One that never settled kept the
   player off every other character until they reconnected. The server logs it, and the switch goes on unless a listener
   has refused it by then.
-### Changed
-
-- `hmp-worldstate` requires a ready session and active character for client breakable reports.
-  Servers without character selection can set `requireCharacter: false` in `breakables`. The optional
-  `maxEntries` cap applies to new objects and logs a warning once when it blocks an addition.
-### Fixed
-
-- `hmp-inventory` restores the latest native inventory when a character rejoins during a save.
-  A quick reconnect could load older rows and save them back over items the player just earned.
 - `hmp-quidditch` clears a player's last position and Snitch hold when the position cannot be read
   or a coordinate is not finite. Throwing the Quaffle resumes with the next valid position.
 - `hmp-gauntlet` counts each selected enemy once and asks the host to reopen the menu if the
@@ -48,13 +53,6 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 - `hmp-business` keeps a counter move or a change to finite stock when a manager edits the same
   counter or retires the offer at the same time. Price edits use the current stock setting and
   a slow save no longer overwrites a later price.
-### Changed
-
-- `hmp-audio` removes access to `/audio` and `/sounds` for ordinary players. Both commands now
-  require a running `hmp-core` and a verified staff member in a configured `adminGroups` group.
-
-### Fixed
-
 - `hmp-audio` rejects zero, negative and non-finite ranges for `/audio play` and caps playback
   at `defaultRange`. A new test sound replaces the caller's previous one.
 
@@ -1973,6 +1971,7 @@ reporting them.
 - The initial admin resource focuses on moderation and corrective operations; spectate, noclip, and
   god mode are not included.
 
+[0.18.0]: https://github.com/arcane-mp/foundations/releases/tag/v0.18.0
 [0.17.0]: https://github.com/arcane-mp/foundations/releases/tag/v0.17.0
 [0.16.0]: https://github.com/arcane-mp/foundations/releases/tag/v0.16.0
 [0.15.0]: https://github.com/arcane-mp/foundations/releases/tag/v0.15.0
