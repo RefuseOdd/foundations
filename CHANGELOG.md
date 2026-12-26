@@ -12,6 +12,9 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 - `hmp-business` refuses character switches for up to ten seconds while a stock restock or withdrawal is
   in progress, keeps stock inventory writes and refunds bound to the character that started the movement,
   and releases the per-player lock on disconnect so a reused player ID is never blocked.
+- `hmp-jobs` announces going on and off duty (`hmp:jobs:duty`) before it writes the audit, not after. A busy database
+  held the event up and a failed write lost it, so the stand-in vendor of an `hmp-business` counter stayed away. Someone
+  who clocked out or left while going on duty was still being audited could be announced off duty first, on duty last.
 - `hmp-characters` closes the selector after a successful selection without waiting for the Last
   played badge. A failed badge read, write or cleanup no longer blocks opening, selecting or deleting
   a character, and late results cannot reopen the selector in a different session.
