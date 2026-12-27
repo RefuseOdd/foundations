@@ -7,6 +7,8 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-characters` checks the saved player ID after a creation timeout so the session lookup
+  still works on hosts that reject reads from departed players.
 - `hmp-spawn` skips ended sessions during autosave and logs failures on hosts that reject reads
   from departed players. That rejection was not observed on ArcaneMP 1.20.0.
 - `hmp-admin` checks the account selected in the player list before opening its details, while
