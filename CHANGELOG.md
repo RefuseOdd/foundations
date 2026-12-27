@@ -7,6 +7,8 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-quidditch` keeps the score, players and duration shown at the final whistle when reporting
+  results to `hmp-activities`. A stopped match can no longer cut the next celebration short.
 - `hmp-duels` closes a pending duel or wand clash when the invited player disconnects, so the
   challenger can join another activity without waiting for the lobby to expire.
 - `hmp-inventory` restores the selected character's native items even when its own start or the custom
