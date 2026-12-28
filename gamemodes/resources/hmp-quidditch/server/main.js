@@ -1085,13 +1085,7 @@ function pushFumbleCard(seat) {
     const id = seat.player.id;
     const draw = () => {
         const left = (seat.noCarryUntil || 0) - Date.now();
-        if (left <= 0 || !S) {
-            const h = fumbleCards.get(id);
-            if (h) clearInterval(h);
-            fumbleCards.delete(id);
-            try { Events.emit("rp:ui:hud", seat.player, "quidditch:fumble", null); } catch (_) {}
-            return;
-        }
+        if (left <= 0 || !S) { clearFumbleCard(id); return; }
         try {
             Events.emit("rp:ui:hud", seat.player, "quidditch:fumble", {
                 kind: "meter", label: "Fumbled", value: Math.round(left),
@@ -1104,6 +1098,14 @@ function pushFumbleCard(seat) {
     if (prev) clearInterval(prev);
     fumbleCards.set(id, setInterval(draw, 250));
     draw();
+}
+
+function clearFumbleCard(id) {
+    const h = fumbleCards.get(id);
+    if (h) clearInterval(h);
+    fumbleCards.delete(id);
+    const seat = S && S.players.get(id);
+    if (seat) { try { Events.emit("rp:ui:hud", seat.player, "quidditch:fumble", null); } catch (_) {} }
 }
 
 /**
@@ -3143,7 +3145,10 @@ Events.on("playerDisconnect", (player) => {
     }
     S.players.delete(player.id);
     S.snitch.holds.delete(player.id);
-    if (!S.players.size) endSession("empty");
+    S.stunned.delete(player.id);
+    clearFumbleCard(player.id);
+    clearStunCard(player.id);
+    if (!S.players.size && !S.finalResult) endSession("empty");
 });
 
 // World objects belong to the server, not the script, so a hot reload would otherwise strand them.

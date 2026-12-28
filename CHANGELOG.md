@@ -7,6 +7,8 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-quidditch` clears a disconnecting player's stun and fumble state and lets the celebration
+  finish and report final results to `hmp-activities` when everyone disconnects.
 - `hmp-characters` checks the saved player ID after a creation timeout so the session lookup
   still works on hosts that reject reads from departed players.
 - `hmp-spawn` skips ended sessions during autosave and logs failures on hosts that reject reads
