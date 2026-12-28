@@ -7,6 +7,10 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-world` rate-limits `hmp-world:ready`, skips disconnected players and late sync events after
+  resource stop, and ignores send errors when a player disconnects mid-sync. Policy updates now
+  ignore explicit `undefined` keys, keep `policy.current()` accurate on partial failures, restore
+  the clock scale if resetting the environment fails, and validate `setSeason` input.
 - `hmp-characters` checks the saved player ID after a creation timeout so the session lookup
   still works on hosts that reject reads from departed players.
 - `hmp-spawn` skips ended sessions during autosave and logs failures on hosts that reject reads
