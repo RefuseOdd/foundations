@@ -8,7 +8,8 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 ### Added
 
 - `hmp-webhooks` can post finished house battles (`routes.housewars`), House Cup point changes
-  (`routes.housePoints`), and recorded duels (`routes.duels`). All three routes are off by default.
+  (`routes.housePoints`), recorded duels (`routes.duels`), and `hmp-admin` moderation actions
+  (`routes.moderation`). All four routes are off by default.
 
 ### Fixed
 

@@ -13,6 +13,7 @@ interface RawConfig extends Record<string, unknown> {
         housewars: RawRoute;
         housePoints: RawRoute;
         duels: RawRoute;
+        moderation: RawRoute;
     };
 }
 
@@ -61,6 +62,7 @@ function loadConfig(
             housewars: { enabled: false, destination: "discord", only: [] },
             housePoints: { enabled: false, destination: "discord", only: [] },
             duels: { enabled: false, destination: "discord", only: [] },
+            moderation: { enabled: false, destination: "discord", only: [] },
         },
     };
     const loaded = Hmp.config.load<RawConfig>(env.HMP_WEBHOOKS_CONFIG || "data/hmp-webhooks.json", {
@@ -111,6 +113,7 @@ function loadConfig(
             housewars: normalizeRoute(rawRoutes.housewars, defaults.routes.housewars as WebhookRouteConfig),
             housePoints: normalizeRoute(rawRoutes.housePoints, defaults.routes.housePoints as WebhookRouteConfig),
             duels: normalizeRoute(rawRoutes.duels, defaults.routes.duels as WebhookRouteConfig),
+            moderation: normalizeRoute(rawRoutes.moderation, defaults.routes.moderation as WebhookRouteConfig),
         },
     };
 }

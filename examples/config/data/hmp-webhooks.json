@@ -44,6 +44,11 @@
       "enabled": false,
       "destination": "discord",
       "only": []
+    },
+    "moderation": {
+      "enabled": false,
+      "destination": "discord",
+      "only": []
     }
   }
 }

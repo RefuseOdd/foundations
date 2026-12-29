@@ -1,4 +1,4 @@
-import type { HmpWebhookMessage } from "../types";
+import type { HmpWebhookField, HmpWebhookMessage } from "../types";
 import type { RouteOptions, WebhookRouteConfig } from "./internal";
 
 interface Participant {
@@ -41,15 +41,23 @@ const HOUSE_COLORS: Record<string, number> = {
     ravenclaw: 0x222f5b,
     hufflepuff: 0xecb939,
 };
+const MODERATION_META: Record<string, { title: string; color: number }> = {
+    kick: { title: "Player kicked", color: 0xf0b232 },
+    warn: { title: "Player warned", color: 0xfee75c },
+    ban: { title: "Player banned", color: 0xed4245 },
+    unban: { title: "Ban revoked", color: 0x3ba55d },
+};
 const isFiniteNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
-const isoTimestamp = (value: unknown): string => {
-    if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.toISOString() : new Date().toISOString();
-    const raw = text(value, "");
-    if (!raw) return new Date().toISOString();
+const parseIsoTimestamp = (value: unknown): string | null => {
+    if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.toISOString() : null;
+    if (typeof value !== "string") return null;
+    const raw = value.trim();
+    if (!raw) return null;
     const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(raw) ? `${raw.replace(" ", "T")}Z` : raw;
     const parsed = new Date(normalized);
-    return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : new Date().toISOString();
+    return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : null;
 };
+const isoTimestamp = (value: unknown): string => parseIsoTimestamp(value) ?? new Date().toISOString();
 const houseLabel = (value: unknown): string => {
     const raw = text(value, "");
     return raw ? `${raw[0].toUpperCase()}${raw.slice(1).toLowerCase()}` : "—";
@@ -214,6 +222,39 @@ function registerRoutes(options: RouteOptions): void {
                 { name: "Rated", value: ratingNote, inline: true },
             ],
             timestamp: isoTimestamp(match.createdAt),
+        });
+    });
+
+    if (routes.moderation.enabled) events.on("hmp:admin:moderation", (raw: unknown) => {
+        if (!raw || typeof raw !== "object") return;
+        const payload = raw as Record<string, unknown>;
+        const action = text(payload.action, "").toLowerCase();
+        const meta = Object.prototype.hasOwnProperty.call(MODERATION_META, action) ? MODERATION_META[action] : undefined;
+        if (!meta || !allowed(routes.moderation, action, true)) return;
+        const fields: HmpWebhookField[] = [
+            { name: "Staff", value: text(payload.actorName), inline: true },
+        ];
+        if (action === "unban") {
+            fields.push({ name: "Ban ID", value: text(payload.banId), inline: true });
+        } else {
+            fields.push({ name: "Target", value: text(payload.targetName), inline: true });
+            if (action === "warn") fields.push({ name: "Warning ID", value: text(payload.warningId), inline: true });
+            if (action === "ban") {
+                fields.push({ name: "Ban ID", value: text(payload.banId), inline: true });
+                const duration = isFiniteNumber(payload.hours) && payload.hours >= 0
+                    ? (payload.hours > 0 ? `${payload.hours}h` : "Permanent")
+                    : "—";
+                fields.push({ name: "Duration", value: duration, inline: true });
+                const expiresAt = parseIsoTimestamp(payload.expiresAt);
+                if (expiresAt) fields.push({ name: "Expires", value: expiresAt, inline: true });
+            }
+        }
+        fields.push({ name: "Reason", value: text(payload.reason) });
+        send(routes.moderation.destination, {
+            title: meta.title,
+            color: meta.color,
+            fields,
+            timestamp: isoTimestamp(payload.at),
         });
     });
 }

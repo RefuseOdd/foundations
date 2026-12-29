@@ -20,6 +20,7 @@ const routes = {
     housewars: { enabled: true, destination: "discord", only: ["courtyard"] },
     housePoints: { enabled: true, destination: "discord", only: ["hmp-housewars"] },
     duels: { enabled: true, destination: "discord", only: ["rated"] },
+    moderation: { enabled: true, destination: "discord", only: ["warn", "ban", "unban"] },
 };
 
 function destination(overrides: Partial<WebhookDestinationConfig> = {}): WebhookDestinationConfig {
@@ -225,6 +226,45 @@ async function run(): Promise<void> {
     assert.strictEqual(routed[10].message.timestamp, "2026-09-05T12:03:00.000Z");
     assert.deepStrictEqual(routed[10].message.fields?.map((field) => field.value), ["Harry (1016, +16)", "Draco (984, -16)", "ko", "Yes"]);
 
+    handlers.get("hmp:admin:moderation")?.({ action: "constructor", actorName: "Bad" });
+    handlers.get("hmp:admin:moderation")?.({ action: "kick", actorName: "Minerva", targetName: "Harry", reason: "AFK" });
+    handlers.get("hmp:admin:moderation")?.({
+        action: "WARN", actorName: "Minerva", targetName: "Harry", warningId: 4, reason: "Spam",
+        at: "2026-09-05T12:05:00.000Z",
+    });
+    handlers.get("hmp:admin:moderation")?.({
+        action: "ban", actorName: "Minerva", targetName: "Harry", banId: 7, hours: 2,
+        reason: "Griefing", expiresAt: "2026-09-05 14:05:00", at: "2026-09-05T12:05:10.000Z",
+    });
+    handlers.get("hmp:admin:moderation")?.({
+        action: "ban", actorName: "Minerva", targetName: "Harry", banId: 8, hours: 0,
+        reason: "Severe", expiresAt: null, at: "2026-09-05T12:05:20.000Z",
+    });
+    handlers.get("hmp:admin:moderation")?.({
+        action: "ban", actorName: "Minerva", targetName: "Harry", banId: 9, hours: Number.NaN,
+        reason: "Malformed", expiresAt: "not-a-date", at: "2026-09-05T12:05:25.000Z",
+    });
+    handlers.get("hmp:admin:moderation")?.({
+        action: "unban", actorName: "Minerva", targetName: null, banId: 7,
+        reason: "Appeal accepted", at: "2026-09-05T12:05:30.000Z",
+    });
+    assert.strictEqual(routed.length, 16);
+    assert.strictEqual(routed[11].message.title, "Player warned");
+    assert.strictEqual(routed[11].message.color, 0xfee75c);
+    assert.strictEqual(routed[11].message.timestamp, "2026-09-05T12:05:00.000Z");
+    assert.deepStrictEqual(routed[11].message.fields?.map((field) => [field.name, field.value]), [["Staff", "Minerva"], ["Target", "Harry"], ["Warning ID", "4"], ["Reason", "Spam"]]);
+    assert.strictEqual(routed[12].message.title, "Player banned");
+    assert.strictEqual(routed[12].message.color, 0xed4245);
+    assert.strictEqual(routed[12].message.timestamp, "2026-09-05T12:05:10.000Z");
+    assert.deepStrictEqual(routed[12].message.fields?.map((field) => [field.name, field.value]), [["Staff", "Minerva"], ["Target", "Harry"], ["Ban ID", "7"], ["Duration", "2h"], ["Expires", "2026-09-05T14:05:00.000Z"], ["Reason", "Griefing"]]);
+    assert.strictEqual(routed[13].message.timestamp, "2026-09-05T12:05:20.000Z");
+    assert.deepStrictEqual(routed[13].message.fields?.map((field) => [field.name, field.value]), [["Staff", "Minerva"], ["Target", "Harry"], ["Ban ID", "8"], ["Duration", "Permanent"], ["Reason", "Severe"]]);
+    assert.deepStrictEqual(routed[14].message.fields?.map((field) => [field.name, field.value]), [["Staff", "Minerva"], ["Target", "Harry"], ["Ban ID", "9"], ["Duration", "—"], ["Reason", "Malformed"]]);
+    assert.strictEqual(routed[15].message.title, "Ban revoked");
+    assert.strictEqual(routed[15].message.color, 0x3ba55d);
+    assert.strictEqual(routed[15].message.timestamp, "2026-09-05T12:05:30.000Z");
+    assert.deepStrictEqual(routed[15].message.fields?.map((field) => [field.name, field.value]), [["Staff", "Minerva"], ["Ban ID", "7"], ["Reason", "Appeal accepted"]]);
+
     const disabledEvents: string[] = [];
     registerRoutes({
         events: { on: (name) => disabledEvents.push(name) },
@@ -233,10 +273,27 @@ async function run(): Promise<void> {
             housewars: { enabled: false, destination: "discord", only: [] },
             housePoints: { enabled: false, destination: "discord", only: [] },
             duels: { enabled: false, destination: "discord", only: [] },
+            moderation: { enabled: false, destination: "discord", only: [] },
         },
         send: () => true,
     });
     assert.deepStrictEqual(disabledEvents, ["hmp-gauntlet:complete", "hmp:activities:completed", "hmp:spells:cast"]);
+
+    const kickRouted: HmpWebhookMessage[] = [];
+    const kickHandlers = new Map<string, (...args: unknown[]) => unknown>();
+    registerRoutes({
+        events: { on: (name, handler) => kickHandlers.set(name, handler) },
+        routes: { ...routes, moderation: { enabled: true, destination: "discord", only: [] } },
+        send: (_target, message) => { kickRouted.push(message); return true; },
+    });
+    kickHandlers.get("hmp:admin:moderation")?.({
+        action: "kick", actorName: "Minerva", targetName: "Harry", reason: "AFK", at: "2026-09-05T12:06:00.000Z",
+    });
+    assert.strictEqual(kickRouted.length, 1);
+    assert.strictEqual(kickRouted[0].title, "Player kicked");
+    assert.strictEqual(kickRouted[0].color, 0xf0b232);
+    assert.strictEqual(kickRouted[0].timestamp, "2026-09-05T12:06:00.000Z");
+    assert.deepStrictEqual(kickRouted[0].fields?.map((field) => [field.name, field.value]), [["Staff", "Minerva"], ["Target", "Harry"], ["Reason", "AFK"]]);
 
     const unratedRouted: HmpWebhookMessage[] = [];
     const unratedHandlers = new Map<string, (...args: unknown[]) => unknown>();
@@ -266,6 +323,9 @@ async function run(): Promise<void> {
     assert.strictEqual(loaded.routes.housewars.enabled, false);
     assert.strictEqual(loaded.routes.housePoints.enabled, false);
     assert.strictEqual(loaded.routes.duels.enabled, false);
+    assert.strictEqual(loaded.routes.moderation.enabled, false);
+    assert.strictEqual(loaded.routes.moderation.destination, "discord");
+    assert.deepStrictEqual(loaded.routes.moderation.only, []);
 
     assert.strictEqual(service.stop(), 0);
     assert.strictEqual(service.status().state, "stopped");

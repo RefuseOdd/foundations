@@ -38,6 +38,7 @@ export interface WebhooksConfig {
         housewars: WebhookRouteConfig;
         housePoints: WebhookRouteConfig;
         duels: WebhookRouteConfig;
+        moderation: WebhookRouteConfig;
     };
 }
 
