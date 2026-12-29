@@ -29,6 +29,21 @@
       "enabled": true,
       "destination": "discord",
       "only": ["AvadaKedavra", "Crucio", "Imperio"]
+    },
+    "housewars": {
+      "enabled": false,
+      "destination": "discord",
+      "only": []
+    },
+    "housePoints": {
+      "enabled": false,
+      "destination": "discord",
+      "only": []
+    },
+    "duels": {
+      "enabled": false,
+      "destination": "discord",
+      "only": []
     }
   }
 }

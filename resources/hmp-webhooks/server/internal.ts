@@ -35,6 +35,9 @@ export interface WebhooksConfig {
         gauntlet: WebhookRouteConfig;
         activities: WebhookRouteConfig;
         spells: WebhookRouteConfig;
+        housewars: WebhookRouteConfig;
+        housePoints: WebhookRouteConfig;
+        duels: WebhookRouteConfig;
     };
 }
 

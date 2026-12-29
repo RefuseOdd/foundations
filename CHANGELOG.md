@@ -5,6 +5,11 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ## [Unreleased]
 
+### Added
+
+- `hmp-webhooks` can post finished house battles (`routes.housewars`), House Cup point changes
+  (`routes.housePoints`), and recorded duels (`routes.duels`). All three routes are off by default.
+
 ### Fixed
 
 - `hmp-characters` checks the saved player ID after a creation timeout so the session lookup
