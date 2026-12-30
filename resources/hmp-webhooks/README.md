@@ -72,7 +72,8 @@ The configuration can independently route:
 - `hmp-housewars:finished` results, filtered by arena (off by default);
 - `hmp:houses:points` House Cup awards and deductions, filtered by source resource (off by default);
 - `hmp:duels:rated` duel results and rating changes, filtered by `rated` or `unrated` (off by default);
-- `hmp:admin:moderation` actions from `hmp-admin`, filtered by `kick`, `warn`, `ban`, or `unban` (off by default).
+- `hmp:admin:moderation` actions from `hmp-admin`, filtered by `kick`, `warn`, `ban`, or `unban` (off by default;
+  `hmp-admin` does not raise this event yet).
 
 Spell casts are explicitly labeled as client-reported advisory events. They are useful as activity
 notifications but are not authoritative moderation or audit evidence. An empty `only` list accepts all

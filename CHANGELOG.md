@@ -5,17 +5,7 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ## [Unreleased]
 
-### Fixed
-
-- Check both employees' current grades under the same database locks as dismissals and grade changes.
-- Keep cash exchanges and compensation on the character that started them. A late completion
-  can no longer release a new banking operation after a character switch or reconnect.
-- Keep a newer loot take on restart when an earlier reset or respawn finishes deleting its row late.
-- `hmp-spells` now reports saved spell and loadout changes and completes the lesson that granted a
-  spell even if refreshing the player's policy fails.
-- `hmp-racing` saves a racer's personal best even if the track record cannot be saved.
-- `hmp-expeditions` checks every fighter's distance when the last enemy falls, so moving away while
-  a teammate's XP is being saved no longer costs a fighter their reward.
+## [0.19.0] - 2026-12-30
 
 ### Added
 
@@ -27,12 +17,15 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
   death, on ArcaneMP `1.19.2` or newer.
 - `hmp-webhooks` can post finished house battles (`routes.housewars`), House Cup point changes
   (`routes.housePoints`), recorded duels (`routes.duels`), and `hmp-admin` moderation actions
-  (`routes.moderation`). All four routes are off by default.
+  (`routes.moderation`). All four routes are off by default. `hmp-admin` does not raise the moderation
+  event yet, so that route posts nothing in this version.
 - `hmp-core` `accounts.getByIdentity(provider, subject)` finds the account an identity is linked to
   without a session, such as a player's in `playerConnecting`.
 
 ### Changed
 
+- Set the pack, all thirty resources, all five gamemodes, and internal dependency pins to lockstep version
+  `0.19.0`.
 - The recommended ArcaneMP version is `1.20`, checked against the `1.20.3` contract. Older supported versions
   keep working.
 - `hmp-admin` tells the server which players may use no-clip, on an ArcaneMP newer
@@ -40,6 +33,19 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-inventory` restores the selected character's native items even when its own start or the custom
+  container fails to load. The previous character's items, or an empty inventory after a failed start,
+  could overwrite them on the next save.
+- `hmp-jobs` checks both employees' current grades under the same database locks as dismissals and grade
+  changes.
+- `hmp-banking` keeps cash exchanges and compensation on the character that started them. A late completion
+  can no longer release a new banking operation after a character switch or reconnect.
+- `hmp-loot` keeps a newer take on restart when an earlier reset or respawn finishes deleting its row late.
+- `hmp-spells` now reports saved spell and loadout changes and completes the lesson that granted a
+  spell even if refreshing the player's policy fails.
+- `hmp-racing` saves a racer's personal best even if the track record cannot be saved.
+- `hmp-expeditions` checks every fighter's distance when the last enemy falls, so moving away while
+  a teammate's XP is being saved no longer costs a fighter their reward.
 - `hmp-express` ignores a synchronous `trainEnded` when replacing a train so the next stop or end
   is not skipped, and skips reading the clock at startup when disabled, degraded, or configured
   with no departures.
@@ -78,9 +84,6 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
   challenger can join another activity without waiting for the lobby to expire.
 - `hmp-inventory` accepts custom items that exactly fill a character inventory or a named
   container even when adding fractional stack weights in slot order rounds the total up.
-- `hmp-inventory` restores the selected character's native items even when its own start or the custom
-  container fails to load. The previous character's items, or an empty inventory after a failed start,
-  could overwrite them on the next save.
 - `hmp-business` saves a new offer and its initial stock together. After a stock write fails,
   retrying the offer now creates it with the requested quantity.
 
@@ -2059,6 +2062,7 @@ reporting them.
 - The initial admin resource focuses on moderation and corrective operations; spectate, noclip, and
   god mode are not included.
 
+[0.19.0]: https://github.com/arcane-mp/foundations/releases/tag/v0.19.0
 [0.18.0]: https://github.com/arcane-mp/foundations/releases/tag/v0.18.0
 [0.17.0]: https://github.com/arcane-mp/foundations/releases/tag/v0.17.0
 [0.16.0]: https://github.com/arcane-mp/foundations/releases/tag/v0.16.0
