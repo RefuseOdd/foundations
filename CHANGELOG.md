@@ -19,6 +19,8 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-business` moves stock between counters in one `hmp-shops` transaction so a server
+  interruption cannot leave the source debited without crediting the destination.
 - `hmp-jobs` resumes scheduled pay after a grade change when the previous salary reached
   the bank but the employment record could not be updated.
 - `hmp-houses` marks a recovered deduction as failed when it would take the house below zero
