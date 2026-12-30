@@ -2,7 +2,7 @@ import type { HmpCore } from "../../hmp-core/types";
 import type { HmpInteractServer } from "../../hmp-interact/types";
 import type { HmpInventory } from "../../hmp-inventory/types";
 import type { HmpLibServer, HmpLogger } from "../../hmp-lib/types";
-import type { HmpMySQL, HmpMySQLMigration } from "../../hmp-mysql/types";
+import type { HmpMySQL, HmpMySQLMigration, HmpMySQLTransaction } from "../../hmp-mysql/types";
 import type { HmpUiServer } from "../../hmp-ui/types";
 import type {
     HmpShopPlayer,
@@ -39,7 +39,7 @@ export interface ShopsRepository {
     reserveStock(shopId: string, offerId: string, quantity: number): Promise<boolean>;
     transferStock(fromShopId: string, toShopId: string, offerId: string, quantity: number): Promise<{ from: number; to: number }>;
     adjustStock(shopId: string, offerId: string, delta: number): Promise<number>;
-    setStock(shopId: string, offerId: string, quantity: number): Promise<number>;
+    setStock(shopId: string, offerId: string, quantity: number, tx?: HmpMySQLTransaction): Promise<number>;
     begin(draft: TransactionDraft): Promise<{ created: boolean; transaction: HmpShopTransaction }>;
     finish(reference: string, status: HmpShopTransaction["status"], error?: string): Promise<HmpShopTransaction>;
     history(characterId: number, limit: number): Promise<HmpShopTransaction[]>;
