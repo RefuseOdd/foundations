@@ -12,6 +12,10 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-quidditch` limits Quaffle pickup refusal after a bludger hit to the knock window rather than
+  the full hit immunity, and the interaction wheel no longer offers a pickup the server will refuse.
+  Leaving via the wheel also drops the Quaffle when the leaver carries it, clears their knock,
+  fumble and HUD state, and ends an emptied pitch unless results are already on screen.
 - `hmp-characters` checks the saved player ID after a creation timeout so the session lookup
   still works on hosts that reject reads from departed players.
 - `hmp-spawn` skips ended sessions during autosave and logs failures on hosts that reject reads
