@@ -19,6 +19,9 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-express` ignores a synchronous `trainEnded` when replacing a train so the next stop or end
+  is not skipped, and skips reading the clock at startup when disabled, degraded, or configured
+  with no departures.
 - `hmp-business` moves stock between counters in one `hmp-shops` transaction so a server
   interruption cannot leave the source debited without crediting the destination.
 - `hmp-jobs` resumes scheduled pay after a grade change when the previous salary reached
