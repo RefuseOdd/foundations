@@ -7,6 +7,7 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- Check both employees' current grades under the same database locks as dismissals and grade changes.
 - Keep cash exchanges and compensation on the character that started them. A late completion
   can no longer release a new banking operation after a character switch or reconnect.
 - Keep a newer loot take on restart when an earlier reset or respawn finishes deleting its row late.
