@@ -3171,7 +3171,10 @@ Events.on("playerDisconnect", (player) => {
     }
     S.players.delete(player.id);
     S.snitch.holds.delete(player.id);
-    if (!S.players.size) endSession("empty");
+    S.stunned.delete(player.id);
+    clearFumbleCard(player.id);
+    clearStunCard(player.id);
+    if (!S.players.size && !S.finalResult) endSession("empty");
 });
 
 // World objects belong to the server, not the script, so a hot reload would otherwise strand them.

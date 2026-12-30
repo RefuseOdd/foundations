@@ -757,6 +757,144 @@ const chat = (player, ...args) => handlers.get("chatCommand")(player, `/quidditc
         }
     }
 
+    {
+        const realNow = Date.now;
+        const realListenerCount = Events.listenerCount;
+        const realEmit = Events.emit;
+        const realClearInterval = global.clearInterval;
+        const hudEvents = [];
+        const cleared = [];
+        let now = realNow();
+        Date.now = () => now;
+        Events.listenerCount = () => 1;
+        Events.emit = (name, ...args) => { hudEvents.push([name, ...args]); };
+        global.clearInterval = (handle) => { cleared.push(handle); };
+        const ctx = (player) => {
+            const q = { player, actions: [] };
+            handlers.get("rp:ui:context")(q);
+            return q.actions.map((a) => a.id);
+        };
+        const distFrom = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+        try {
+            start(admin, "snitchHunt", true);
+            await flush();
+            chat(admin, "role", "beater");
+            chat(guest, "role", "chaser");
+            const bludgers = [...objects.values()].filter((o) => o.model === CONFIG.bludgers.mesh);
+            assert.ok(bludgers.length >= 2, "expected configured bludgers");
+
+            admin.position = { x: bludgers[0].position.x + 200, y: bludgers[0].position.y, z: bludgers[0].position.z };
+            guest.position = { x: 0, y: 0, z: 0 };
+            tick();
+            handlers.get("client:quidditch:swing")(admin, { x: 1, y: 0, z: 0 });
+            admin.position = { x: 0, y: 0, z: 0 };
+            const beforeSwing = bludgers.map((b) => ({ ...b.position }));
+            for (let i = 0; i < 4; i++) tick();
+            const moved0 = distFrom(bludgers[0].position, beforeSwing[0]);
+            const moved1 = distFrom(bludgers[1].position, beforeSwing[1]);
+            const batted = moved0 >= moved1 ? bludgers[0] : bludgers[1];
+            const other = batted === bludgers[0] ? bludgers[1] : bludgers[0];
+            assert.ok(distFrom(batted.position, other.position) > CONFIG.bludgers.hitRadius * 2, "bludgers did not separate");
+
+            assert.ok(CONFIG.bludgers.stunMs < CONFIG.bludgers.hitImmuneMs, "expected knock shorter than hit immunity");
+            hudEvents.length = 0;
+            guest.events = [];
+            guest.position = { ...other.position };
+            tick();
+            assert.deepStrictEqual(emitted(guest, "quidditch:knock"), [{ ms: CONFIG.bludgers.stunMs }]);
+            assert.ok(distFrom(batted.position, guest.position) > CONFIG.bludgers.hitRadius, "batted bludger hit guest");
+            assert.ok(hudEvents.some(([n, p, k, v]) => n === "rp:ui:hud" && p === guest && k === "quidditch:stun" && v !== null));
+
+            hudEvents.length = 0;
+            const clearedBeforeStun = cleared.length;
+            handlers.get("playerDisconnect")(guest);
+            assert.strictEqual(cleared.length, clearedBeforeStun + 1, "disconnect did not cancel stun card timer");
+            assert.ok(!hudEvents.some(([n, p]) => n === "rp:ui:hud" && p === guest), "emitted HUD update to departed player");
+            assert.strictEqual(status().players, 1);
+
+            now += CONFIG.bludgers.stunMs + 1;
+            const replacement = makePlayer(guest.id, "Replacement");
+            online = [admin, replacement];
+            chat(replacement, "join");
+            await flush();
+            assert.strictEqual(status().players, 2);
+            replacement.position = { ...batted.position };
+            tick();
+            assert.deepStrictEqual(emitted(replacement, "quidditch:knock"), [{ ms: CONFIG.bludgers.stunMs }], "old stun immunity blocked replacement");
+            online = [admin, guest];
+            stop("test");
+            await flush();
+
+            chat(admin, "bludgers", "0");
+            await flush();
+            start(admin, "snitchHunt", true);
+            await flush();
+            chat(admin, "role", "keeper");
+            chat(guest, "role", "chaser");
+            const hoops = [...objects.values()].filter((o) => o.model === RING).map((o) => o.position);
+            const tackleBall = objects.get("quidditch:quaffle");
+            guest.position = { ...tackleBall.position };
+            admin.position = { x: 0, y: 0, z: 0 };
+            tick();
+            handlers.get("client:quidditch:pickup")(guest);
+            assert.ok(ctx(guest).includes("quid.pass"), "guest should carry the Quaffle before tackle");
+            for (const hoopPos of [hoops[0], hoops.at(-1)]) {
+                const tacklePos = { x: hoopPos.x, y: hoopPos.y, z: hoopPos.z - 1500 };
+                guest.position = { ...tacklePos };
+                admin.position = { ...tacklePos };
+                tick();
+                if (ctx(admin).includes("quid.tackle")) break;
+            }
+            hudEvents.length = 0;
+            assert.ok(ctx(admin).includes("quid.tackle"), "keeper should be offered tackle");
+            handlers.get("rp:ui:action")(admin, "quid.tackle");
+            assert.ok(hudEvents.some(([n, p, k, v]) => n === "rp:ui:hud" && p === guest && k === "quidditch:fumble" && v !== null));
+            hudEvents.length = 0;
+            const clearedBeforeFumble = cleared.length;
+            handlers.get("playerDisconnect")(guest);
+            assert.strictEqual(cleared.length, clearedBeforeFumble + 1, "disconnect did not cancel fumble card timer");
+            assert.ok(!hudEvents.some(([n, p]) => n === "rp:ui:hud" && p === guest), "emitted HUD update to departed player");
+            handlers.get("playerDisconnect")(admin);
+            assert.strictEqual(status().state, "idle", "last disconnect did not end active match");
+
+            const completedResults = [];
+            const cancelledResults = [];
+            sessions.create = async () => ({ id: "activity-disconnect-results", participants: [] });
+            sessions.join = async () => ({});
+            sessions.start = async () => ({});
+            sessions.cancel = async (id) => { cancelledResults.push(id); };
+            sessions.complete = async (id, result) => { completedResults.push({ id, result }); };
+            start(admin, "snitchHunt", true);
+            chat(admin, "bludgers", String(CONFIG.bludgers.count));
+            await flush();
+            guest.position = { x: 0, y: 0, z: 0 };
+            const snitchTarget = [...objects.values()].find((o) => o.model === SNITCH).position;
+            admin.position = { ...snitchTarget };
+            admin.events = [];
+            for (let i = 0; i < holdTicks + 1; i++) tick();
+            assert.strictEqual(emitted(admin, "quidditch:snitchCaught").length, 1);
+            assert.strictEqual(status().state, "ending");
+            const finalShown = emitted(admin, "quidditch:results").at(-1);
+            handlers.get("playerDisconnect")(admin);
+            handlers.get("playerDisconnect")(guest);
+            assert.strictEqual(status().players, 0);
+            assert.strictEqual(status().state, "ending", "disconnect during results ended the match early");
+            assert.deepStrictEqual(cancelledResults, []);
+            finishCelebration();
+            await flush();
+            assert.deepStrictEqual(completedResults, [{ id: "activity-disconnect-results", result: finalShown }]);
+            assert.deepStrictEqual(cancelledResults, []);
+            assert.strictEqual(status().state, "idle");
+        } finally {
+            Date.now = realNow;
+            Events.listenerCount = realListenerCount;
+            Events.emit = realEmit;
+            global.clearInterval = realClearInterval;
+            online = [admin, guest];
+            admin.position = guest.position = { x: 0, y: 0, z: 0 };
+        }
+    }
+
     handlers.get("resourceStop")("hmp-quidditch");
     global.setInterval = realSetInterval;
     global.setTimeout = realSetTimeout;

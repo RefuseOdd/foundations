@@ -12,6 +12,8 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-quidditch` clears a disconnecting player's stun and fumble state and lets the celebration
+  finish and report final results to `hmp-activities` when everyone disconnects.
 - `hmp-quidditch` limits Quaffle pickup refusal after a bludger hit to the knock window rather than
   the full hit immunity, and the interaction wheel no longer offers a pickup the server will refuse.
   Leaving via the wheel also drops the Quaffle when the leaver carries it, clears their knock,
