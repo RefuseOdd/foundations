@@ -5,6 +5,10 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ## [Unreleased]
 
+### Added
+
+- `hmp-core` `accounts.getByIdentity(provider, subject)` finds the account an identity is linked to
+  without a session, such as a player's in `playerConnecting`.
 ### Changed
 
 - `hmp-admin` tells the server which players may use no-clip, on an ArcaneMP newer
