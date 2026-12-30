@@ -16,6 +16,9 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-housewars` rechecks battle state, active characters, and the lobby lineup when hosting,
+  joining, or starting a battle, removes fighters if their character unloads or session ends,
+  ignores duplicate or invalid knockout reports, and clears payout tracking keys when a battle ends.
 - `hmp-quidditch` clears a disconnecting player's stun and fumble state and lets the celebration
   finish and report final results to `hmp-activities` when everyone disconnects.
 - `hmp-quidditch` limits Quaffle pickup refusal after a bludger hit to the knock window rather than
