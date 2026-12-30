@@ -19,6 +19,10 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-houses` marks a recovered deduction as failed when it would take the house below zero
+  with `allowNegativePoints: false`. Retrying it after a later award no longer spends those points.
+- `hmp-houses` reports a committed House Cup transaction and updates the hourglasses even
+  if the subsequent pending list or standing read fails. The server logs the read error.
 - `hmp-world` rate-limits `hmp-world:ready`, skips disconnected players and late sync events after
   resource stop, and ignores send errors when a player disconnects mid-sync. Policy updates now
   ignore explicit `undefined` keys, keep `policy.current()` accurate on partial failures, restore
