@@ -7,6 +7,7 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- Keep a newer loot take on restart when an earlier reset or respawn finishes deleting its row late.
 - `hmp-spells` now reports saved spell and loadout changes and completes the lesson that granted a
   spell even if refreshing the player's policy fails.
 - `hmp-racing` saves a racer's personal best even if the track record cannot be saved.
