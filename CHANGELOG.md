@@ -5,6 +5,10 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ## [Unreleased]
 
+### Fixed
+
+- `hmp-expeditions` checks every fighter's distance when the last enemy falls, so moving away while
+  a teammate's XP is being saved no longer costs a fighter their reward.
 ### Added
 
 - `hmp-webhooks` can post finished house battles (`routes.housewars`), House Cup point changes
