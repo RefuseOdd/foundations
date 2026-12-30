@@ -7,6 +7,8 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-spells` now reports saved spell and loadout changes and completes the lesson that granted a
+  spell even if refreshing the player's policy fails.
 - `hmp-racing` saves a racer's personal best even if the track record cannot be saved.
 - `hmp-expeditions` checks every fighter's distance when the last enemy falls, so moving away while
   a teammate's XP is being saved no longer costs a fighter their reward.
