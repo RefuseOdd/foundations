@@ -16,6 +16,10 @@ pre-`1.0.0` policy documented in [COMPATIBILITY.md](COMPATIBILITY.md#version-pol
 
 ### Fixed
 
+- `hmp-world` rate-limits `hmp-world:ready`, skips disconnected players and late sync events after
+  resource stop, and ignores send errors when a player disconnects mid-sync. Policy updates now
+  ignore explicit `undefined` keys, keep `policy.current()` accurate on partial failures, restore
+  the clock scale if resetting the environment fails, and validate `setSeason` input.
 - `hmp-housewars` rechecks battle state, active characters, and the lobby lineup when hosting,
   joining, or starting a battle, removes fighters if their character unloads or session ends,
   ignores duplicate or invalid knockout reports, and clears payout tracking keys when a battle ends.
